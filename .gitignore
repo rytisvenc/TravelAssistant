@@ -1,0 +1,19 @@
+# Kompiliavimo rezultatai
+**/bin/
+**/obj/
+
+# Vietiniai Rider ir Visual Studio nustatymai
+.idea/
+.vs/
+*.user
+*.suo
+*.sln.iml
+
+# Slapti vietiniai nustatymai ir naudotojų duomenys
+.env
+.env.*
+!.env.example
+appsettings.local.json
+appsettings.*.local.json
+secrets.json
+users.json

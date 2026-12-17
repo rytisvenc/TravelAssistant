@@ -1,0 +1,117 @@
+# TravelAssistant – realizavimo planas
+
+## Darbo tvarka
+
+Realizuoti nedideliais, paaiškinamais etapais. Naudotojas patvirtino 1 etapo realizavimą. Jo realizavimas ir automatinės patikros užbaigti; rankinė vizualinė peržiūra dar neatlikta. 2 etapo nepradėti be atskiro naudotojo patvirtinimo. Po kiekvieno etapo atnaujinti šį failą, pateikti paaiškinimą ir vykdyti `dotnet build .\TravelAssistant.sln`; nesėkmę užfiksuoti ir pašalinti prieš tęsiant priklausomus darbus.
+
+## 0. Esamos aplinkos patikra ir planavimas
+
+- [x] Patikrinti projekto struktūrą ir esamus failus.
+- [x] Patikrinti įdiegtus .NET SDK.
+- [x] Patikrinti pradinį kompiliavimą.
+- [x] Peržiūrėti oficialius trijų API dokumentacijos puslapius ir pažymėti integracijos rizikas.
+- [x] Sukurti AGENTS.md ir šį kontrolinį sąrašą.
+- [x] Gauti naudotojo patvirtinimą pradėti realizaciją (patvirtintas tik 1 etapas).
+
+Patikra 2026-12-17:
+
+- Šaknis: `C:\Users\Rytis\RiderProjects\TravelAssist`.
+- Sprendimas: `TravelAssistant.sln`; projektas: `TravelAssistant/TravelAssistant.csproj`.
+- Yra pradinis WPF šablonas: App.xaml, MainWindow.xaml su tuščiu Grid, jų C# failai ir AssemblyInfo.cs. Taip pat yra .idea ir sugeneruotas obj katalogas; Models, Services, Security, Views dar nesukurti.
+- SDK: 8.0.301, 8.0.413 ir 9.0.320. `dotnet --version` grąžina 9.0.320; .NET 10 SDK neaptiktas.
+- Esamas TargetFramework: net10.0-windows. `dotnet build .\TravelAssistant.sln --no-restore` nepavyko: NETSDK1045, SDK nepalaiko .NET 10. Konfigūracija šiuo etapu nepakeista.
+- Git repozitorija šiame kataloge neaptikta (`git status` praneša, kad tai nėra Git repozitorija).
+
+## 1. Suderinamas projekto pagrindas
+
+- [x] Pakeisti TargetFramework į net8.0-windows pagal įdiegtą SDK; nereikia diegti naujo SDK.
+- [x] Sukurti Models/, Services/, Security/, Views/; išlaikyti paprastą WPF struktūrą ir vardų sritį TravelAssistant.
+- [x] Pridėti .gitignore (bin, obj, Rider vietiniai failai, slapti nustatymai); Git inicijavimas nėra būtinas šio etapo rezultatas.
+- [x] Paruošti minimalų pagrindinį langą ir paprastą navigaciją, be API ar autentifikacijos realizacijos.
+- [x] Patikra: build ir automatinis lango paleidimas bei navigacijos patikra; įrašyti rezultatus.
+- [ ] Rankinė vizualinė peržiūra Rider aplinkoje (automatinė patikra jos neatstoja).
+
+1 etapo rezultatai (2026-12-17):
+
+- `TravelAssistant.csproj` skirtas `net8.0-windows`; papildomų bibliotekų nepridėta.
+- MainWindow.xaml ir jo C# failas perkelti į Views/, vardų sritis – TravelAssistant.Views. App.xaml StartupUri pakeistas į Views/MainWindow.xaml.
+- Lange yra lietuviškas aprašymas ir trys TabControl skiltys: Šalys, Orai, Valiutos. TabControl perjungia turinį be papildomos navigacijos klasės ar įvykių apdorojimo kodo. Rodomi tik būsimo funkcionalumo paaiškinimai.
+- Models/, Services/ ir Security/ kol kas yra tik .gitkeep failai, kad tušti katalogai išliktų versijų valdyme.
+- `.gitignore` apima kompiliavimo rezultatus, vietinius IDE failus ir numatytus slaptų nustatymų bei naudotojų failus. Git repozitorija neinicijuota.
+- `dotnet build .\TravelAssistant.sln` sėkmingas: 0 klaidų, 0 įspėjimų.
+- Sukompiliuota programa paleista ir patikrinta Windows UI Automation priemonėmis: rastas TravelAssistant langas, sėkmingai pasirinktos visos trys skiltys, langas uždarytas, proceso išėjimo kodas 0. Patikros scenarijus vykdytas iš terminalo, testavimo bibliotekų į projektą nepridėta.
+- Rankinė vizualinė patikra neatlikta. Peržiūrai Rider paleisti TravelAssistant projektą ir įvertinti teksto išdėstymą bei lango dydžio keitimą.
+- 2 etapas nepradėtas; laukiama naudotojo patvirtinimo.
+
+## 2. Vietinė registracija ir prisijungimas
+
+- [ ] Sukurti User ir UserRole modelius bei vietinę JSON saugyklą LocalApplicationData/TravelAssistant.
+- [ ] Realizuoti PBKDF2 su individualiu salt, parametrų saugojimu ir saugiu maišų palyginimu.
+- [ ] Sukurti registracijos ir prisijungimo Views su PasswordBox bei įvesties validacija.
+- [ ] Įgyvendinti vardo unikalumą, prisijungimo sesiją, atsijungimą, suprantamą neteisingo prisijungimo pranešimą.
+- [ ] Patikra: teisingas / neteisingas slaptažodis, pasikartojantis vardas, tušti laukai, skirtingi salt vienodiems slaptažodžiams, išsaugojimas ir prisijungimas po perkrovimo; build.
+
+## 3. Admin ir User prieigos valdymas
+
+- [ ] User suteikti kelionių funkcijas, Admin papildomai – vietinių naudotojų sąrašą ir rolių keitimą.
+- [ ] Numatyti aiškų pirmojo Admin sukūrimą: pirmojo paleidimo vietinę sąranką, kai saugykloje nėra naudotojų; vėlesnė registracija kuria tik User. Dokumentuoti vietinės saugyklos ištrynimo ribotumą.
+- [ ] Rolių patikras įdėti ir į administravimo operacijas; neleisti pašalinti paskutinio Admin teisių, atnaujinti aktyvios sesijos teises po pakeitimų.
+- [ ] Patikra: User negali vykdyti administravimo operacijų, Admin gali, atsijungimas panaikina prieigą; build.
+
+## 4. Bendras REST užklausų vykdymas
+
+- [ ] Paruošti pakartotinai naudojamą HttpClient, HTTPS adresus, JSON apdorojimą, timeout ir CancellationToken.
+- [ ] Įgyvendinti paprastą atminties talpyklą su TTL ir atskirą dažnio ribojimą kiekvienam API.
+- [ ] Pradiniai siūlomi TTL: šalys 24 val., orai 10 min., kursai 1 val.; tai aplikacijos sprendimai, derintini su API sąlygomis. Ribas parinkti pagal tikrą paskyros planą.
+- [ ] Apdoroti HTTP statusus, 429 / Retry-After, ryšio, timeout ir JSON klaidas, neatskleisti rakto.
+- [ ] Numatyti krovimo būseną, pasikartojančių veiksmų ribojimą ir senų užklausų atšaukimą.
+- [ ] Patikra: talpyklos galiojimas ir raktai, ribojimas, timeout, 401, 404, 429 ir 5xx su kontroliuojamais atsakymais, build.
+
+## 5. REST Countries – šalies paieška ir informacija
+
+- [ ] Dar kartą patikrinti oficialius endpointus, prieigos sąlygas ir realią JSON schemą; užfiksuoti pasirinktą versiją.
+- [ ] Realizuoti Country modelį ir CountryService bei paiešką pagal pavadinimą, rezultatų pasirinkimą.
+- [ ] Rodyti šalies pavadinimą, sostinę, regioną, gyventojų skaičių ir valiutų kodus; išsaugoti sostinės koordinates orams.
+- [ ] Apdoroti nerastus rezultatus, kelias sostines / valiutas ir trūkstamus duomenis.
+- [ ] Patikra: įprasta šalis, keli rezultatai, neteisinga įvestis ir trūkstami laukai; patikrinti tikrą API integraciją; build.
+
+## 6. OpenWeather – sostinės orai
+
+- [ ] Patikrinti Current Weather dokumentaciją, rakto aktyvumą ir paskyros kvotas.
+- [ ] Skaityti OPENWEATHER_API_KEY aplinkos kintamąjį; trūkstant rakto rodyti konfigūravimo paaiškinimą.
+- [ ] Realizuoti Weather modelį ir WeatherService: užklausa pagal sostinės koordinates, units=metric, lietuviškas aprašymas, jei palaikomas.
+- [ ] Jei šalių API neteikia sostinės koordinačių, naudoti OpenWeather geokodavimą su miestu ir šalies kodu; nenaudoti šalies centro kaip sostinės.
+- [ ] Rodyti temperatūrą, orų aprašymą, drėgmę ir vėjo greitį; pateikti duomenų laiką.
+- [ ] Patikra: sostinės atitikimas, trūkstamas / neteisingas raktas, sostinės nebuvimas, ryšio klaida; build.
+
+## 7. Frankfurter – valiutos konvertavimas
+
+- [ ] Patikrinti pasirinktą API versiją ir gauti palaikomų valiutų sąrašą.
+- [ ] Sukurti ExchangeRate modelį ir CurrencyService, pasirinkimus „iš“ / „į“ ir sumos lauką.
+- [ ] Skaičiuoti decimal suma × kursas, rodyti kurso datą; vienodoms valiutoms grąžinti tą pačią sumą be užklausos.
+- [ ] Validuoti sumą ir kultūros formatus; nepalaikomą šalies valiutą aiškiai pažymėti ir leisti pasirinkti kitą.
+- [ ] Patikra: žinomas skaičiavimo pavyzdys, vienodos valiutos, neteisinga suma, nepalaikoma valiuta, kurso data; tikra API užklausa; build.
+
+## 8. Bendra sąsaja ir galutinė patikra
+
+- [ ] Sujungti prisijungimą, šalies paiešką, orus, konvertavimą ir administravimą į nuoseklią, paprastą sąsają.
+- [ ] Suvienodinti lietuviškus tekstus, krovimo ir klaidų būsenas, laukų validaciją.
+- [ ] Patikrinti visą scenarijų su visais trimis API, atšaukimą keičiant šalį, talpyklą, dažnio ribojimą ir darbą be interneto.
+- [ ] Patikrinti, kad nėra atvirų slaptažodžių, tikrų API raktų ar naudotojų duomenų projekto failuose.
+- [ ] Patikrinti build ir rankinį WPF paleidimą; nurodyti visas nepatikrintas dalis ir likusius ribotumus.
+
+## 9. Dokumentacija ir gynimas
+
+- [ ] Parengti README su paleidimu Rider, SDK, API raktų konfigūravimu ir vietinių duomenų vieta.
+- [ ] Aprašyti API versijas, endpointus, parametrus, JSON pavyzdžius be raktų, HTTP statusų apdorojimą ir talpyklos / ribojimo parametrus.
+- [ ] Aiškiai dokumentuoti vietinės autentifikacijos, autorizacijos, klientinio ribojimo ir klientinės API rakto apsaugos ribotumus.
+- [ ] Parengti trumpus paaiškinimus: REST, client-server, statelessness, cacheability, layered system, uniform interface, HTTP metodai, URL, resursai, reprezentacijos, JSON, statusai, autentifikacija ir autorizacija.
+- [ ] Paruošti demonstraciją: registracija → prisijungimas → šalis → sostinės orai → valiutos konvertavimas → Admin / User skirtumas → klaidos ir talpykla.
+- [ ] Galutinis build; sutikrinti įgyvendintus reikalavimus, nevertinant jų kaip garantuoto balo be universiteto rubrikos.
+
+## Oficialių šaltinių pradinė patikra (2026-12-17)
+
+- REST Countries: https://restcountries.com/docs. Svetainė pristato v5, Bearer rakto autentifikaciją ir naują duomenų schemą. Neprisiimti, kad ankstesni v3.1 pavyzdžiai veikia be rakto; prieš 5 etapą patikrinti prieinamumą ir paskyros sąlygas. Jei reikia rakto, jį perduoti per aplinkos kintamąjį, kaip ir OpenWeather raktą.
+- OpenWeather: https://openweathermap.org/api/current. Current Weather endpointas `https://api.openweathermap.org/data/2.5/weather` priima lat, lon, appid ir units=metric; integruota miestų paieška pažymėta pasenusia, todėl teikti pirmenybę koordinatėms.
+- Frankfurter: https://frankfurter.dev/. Viešas API nereikalauja rakto; dokumentuojama v2, pvz. `https://api.frankfurter.dev/v2/rate/eur/usd`. Kursai yra referenciniai, todėl rodyti jų datą ir nežadėti realaus laiko banko keitimo kurso.
+- Šiuo etapu peržiūrėta dokumentacija; tikros API užklausos, paskyrų teisės ir kvotos dar nepatikrintos. API integracijų realizavimas nepradėtas.
