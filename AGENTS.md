@@ -12,7 +12,7 @@
 ## Technologijos ir struktūra
 
 - JetBrains Rider, C#, WPF Application, XAML.
-- .NET 8 arba .NET 10 pagal įdiegtą SDK. Patikros metu yra .NET 8 SDK, todėl numatytas net8.0-windows; esamas net10.0-windows bus keičiamas tik pradėjus patvirtintą realizavimą.
+- Naudoti .NET 10 ir net10.0-windows pagal naujausią naudotojo sprendimą. SDK 10.0.405 rastas C:\Users\Rytis\.dotnet; numatytasis PATH dotnet nurodo kitą diegimą, todėl tikrinimui naudoti pilną .NET 10 dotnet.exe kelią.
 - HttpClient REST užklausoms; System.Text.Json JSON deserializacijai; async/await asinchroniniam darbui.
 - Naudoti kuo mažiau išorinių bibliotekų; pirmenybė standartinėms .NET priemonėms.
 - Nenaudoti ASP.NET Core, Docker, Entity Framework ar papildomo backend.
@@ -54,7 +54,7 @@
 - Šalis gali neturėti sostinės, turėti kelias sostines ar valiutas; valiuta gali būti nepalaikoma kursų tiekėjo. Šias būsenas rodyti suprantamai.
 - Projektą realizuoti etapais pagal PROJECT_PLAN.md. Po kiekvieno užbaigto etapo atnaujinti kontrolinį sąrašą, patikrinti kompiliavimą, įrašyti rezultatą ir trumpai paaiškinti realizuotą dalį bei jos patikrą.
 - Vykdyti etapui tinkamus funkcinius patikrinimus; saugumo ir skaičiavimo logikai taikyti prasmingas patikras, nekurti perteklinių testų vien dėl kiekio.
-- Dabartinė užduotis leidžia tik patikrinti aplinką ir sukurti AGENTS.md bei PROJECT_PLAN.md. Aplikacijos nepradėti programuoti, projekto konfigūracijos nekeisti iki naudotojo patvirtinimo.
+- Naudotojas patvirtino 1 etapą ir leido realizuoti 2 etapą. Užbaigus 2 etapą, sustoti; 3 etapo nepradėti be atskiro naudotojo patvirtinimo.
 
 ## Pasiruošimas gynimui
 

@@ -2,7 +2,7 @@
 
 ## Darbo tvarka
 
-Realizuoti nedideliais, paaiškinamais etapais. Naudotojas patvirtino 1 etapo realizavimą. Jo realizavimas ir automatinės patikros užbaigti; rankinė vizualinė peržiūra dar neatlikta. 2 etapo nepradėti be atskiro naudotojo patvirtinimo. Po kiekvieno etapo atnaujinti šį failą, pateikti paaiškinimą ir vykdyti `dotnet build .\TravelAssistant.sln`; nesėkmę užfiksuoti ir pašalinti prieš tęsiant priklausomus darbus.
+Realizuoti nedideliais, paaiškinamais etapais. Naudotojas patvirtino 1 etapą, pasirinko .NET 10 ir leido realizuoti 2 etapą. 2 etapas užbaigtas; 3 etapo nepradėti be atskiro naudotojo patvirtinimo. Po kiekvieno etapo atnaujinti šį failą, pateikti paaiškinimą ir vykdyti build su tinkamu SDK; nesėkmę užfiksuoti ir pašalinti prieš tęsiant priklausomus darbus.
 
 ## 0. Esamos aplinkos patikra ir planavimas
 
@@ -11,7 +11,7 @@ Realizuoti nedideliais, paaiškinamais etapais. Naudotojas patvirtino 1 etapo re
 - [x] Patikrinti pradinį kompiliavimą.
 - [x] Peržiūrėti oficialius trijų API dokumentacijos puslapius ir pažymėti integracijos rizikas.
 - [x] Sukurti AGENTS.md ir šį kontrolinį sąrašą.
-- [x] Gauti naudotojo patvirtinimą pradėti realizaciją (patvirtintas tik 1 etapas).
+- [x] Gauti naudotojo patvirtinimą pradėti realizaciją (vėliau atskirai patvirtintas ir 2 etapas).
 
 Patikra 2026-12-17:
 
@@ -41,15 +41,28 @@ Patikra 2026-12-17:
 - `dotnet build .\TravelAssistant.sln` sėkmingas: 0 klaidų, 0 įspėjimų.
 - Sukompiliuota programa paleista ir patikrinta Windows UI Automation priemonėmis: rastas TravelAssistant langas, sėkmingai pasirinktos visos trys skiltys, langas uždarytas, proceso išėjimo kodas 0. Patikros scenarijus vykdytas iš terminalo, testavimo bibliotekų į projektą nepridėta.
 - Rankinė vizualinė patikra neatlikta. Peržiūrai Rider paleisti TravelAssistant projektą ir įvertinti teksto išdėstymą bei lango dydžio keitimą.
-- 2 etapas nepradėtas; laukiama naudotojo patvirtinimo.
+- Tai istoriniai 1 etapo rezultatai. Vėliau naudotojas patvirtino 1 etapą ir pasirinko .NET 10; net8.0-windows pakeistas į net10.0-windows.
 
 ## 2. Vietinė registracija ir prisijungimas
 
-- [ ] Sukurti User ir UserRole modelius bei vietinę JSON saugyklą LocalApplicationData/TravelAssistant.
-- [ ] Realizuoti PBKDF2 su individualiu salt, parametrų saugojimu ir saugiu maišų palyginimu.
-- [ ] Sukurti registracijos ir prisijungimo Views su PasswordBox bei įvesties validacija.
-- [ ] Įgyvendinti vardo unikalumą, prisijungimo sesiją, atsijungimą, suprantamą neteisingo prisijungimo pranešimą.
-- [ ] Patikra: teisingas / neteisingas slaptažodis, pasikartojantis vardas, tušti laukai, skirtingi salt vienodiems slaptažodžiams, išsaugojimas ir prisijungimas po perkrovimo; build.
+- [x] Sukurti User ir UserRole modelius bei vietinę JSON saugyklą LocalApplicationData/TravelAssistant.
+- [x] Realizuoti PBKDF2 su individualiu salt, parametrų saugojimu ir saugiu maišų palyginimu.
+- [x] Sukurti registracijos ir prisijungimo Views su PasswordBox bei įvesties validacija.
+- [x] Įgyvendinti vardo unikalumą, prisijungimo sesiją, atsijungimą, suprantamą neteisingo prisijungimo pranešimą.
+- [x] Patikra: teisingas / neteisingas slaptažodis, pasikartojantis vardas, tušti laukai, skirtingi salt vienodiems slaptažodžiams, išsaugojimas ir prisijungimas po perkrovimo; build.
+
+2 etapo rezultatai (2026-12-17):
+
+- Rastas atskiras .NET diegimas: `C:\Users\Rytis\.dotnet\dotnet.exe`, SDK 10.0.405, WindowsDesktop runtime 10.0.16. Projektas jau buvo naudotojo pakeistas į net10.0-windows; ši reikšmė išlaikyta. Ankstesnė prielaida apie .NET 10 nebuvimą galiojo tik PATH rastam diegimui.
+- Modeliai: User, UserRole, PasswordHash ir UserSession. Sesijoje nelaikoma slaptažodžio maiša.
+- UserStore asinchroniškai skaito / rašo `%LOCALAPPDATA%\TravelAssistant\users.json`. Registracijos metu failo užraktas apima skaitymą ir įrašymą; duomenys pirmiausia rašomi į laikiną failą. Sugadintas failas neperrašomas tuščiu sąrašu.
+- PasswordHasher naudoja PBKDF2-HMAC-SHA256: 600 000 iteracijų, 16 baitų atsitiktinį salt, 32 baitų maišą; parametrai ir versija saugomi JSON, palyginimas atliekamas FixedTimeEquals. Parametrų pagrindimas ir apribojimai – AUTHENTICATION.md.
+- AuthenticationService validuoja įvestį, tikrina vardo unikalumą be raidžių dydžio skirtumo, registruoja tik User, prisijungus kuria atminties sesiją, atsijungus ją išvalo. PBKDF2 atliekamas per Task.Run, ne WPF sąsajos gijoje.
+- AuthenticationView turi prisijungimo ir registracijos skiltis, PasswordBox laukus bei klaidų / laukimo būseną. Slaptažodžių laukai po operacijos išvalomi. Kelionių skiltys rodomos prisijungus, atsijungus grįžtama į autentifikaciją.
+- Kompiliavimas su .NET 10 sėkmingas: 0 klaidų, 0 įspėjimų. Komanda: `& "$env:USERPROFILE\.dotnet\dotnet.exe" build .\TravelAssistant.sln`.
+- `Tests/AuthenticationChecks` – atskira konsolinė patikrų programa be papildomų bibliotekų. Visos 28 patikros sėkmingos. Duomenys kuriami tik unikaliame laikiname kataloge ir išvalomi; tikra naudotojo saugykla nenaudojama. Prisijungimas po perkrovimo modeliuojamas sukuriant naujus saugyklos ir autentifikacijos objektus.
+- Windows UI Automation patikra: .NET 10 programa paleista, perjungtos prisijungimo / registracijos skiltys, patikrinti registracijos PasswordBox laukai ir kelionių skilčių nebuvimas prieš prisijungimą; langas uždarytas su kodu 0. Visas registracijos ir prisijungimo scenarijus patikrintas paslaugų lygiu, tačiau pilnas scenarijus suvedant duomenis grafinėje sąsajoje ir rankinė vizualinė peržiūra dar neatlikti.
+- Administratoriaus kūrimas, rolių keitimas ir administravimo operacijų autorizacija nepradėti – tai 3 etapas. Kadangi 2 etape jau galima sukurti User, 3 etapo sąranka turės numatyti ir saugyklą su naudotojais, kurioje dar nėra Admin.
 
 ## 3. Admin ir User prieigos valdymas
 
