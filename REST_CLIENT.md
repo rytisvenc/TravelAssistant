@@ -1,13 +1,13 @@
 # Bendras REST klientas – 4 etapas
 
-RestApiClient skirtas viešiems kelionių duomenims gauti GET užklausomis. Konkrečių API endpointų ir duomenų modelių šiame etape nėra. Šis kodas bus naudojamas 5–7 etapų servisuose.
+RestApiClient skirtas viešiems kelionių duomenims gauti GET užklausomis. Jis sukurtas 4 etape; naudojamas CountryService, WeatherService ir CurrencyService.
 
 ## Užklausos eiga
 
 1. Tikrinamas HTTPS adresas ir jo priklausymas sukonfigūruotam serveriui.
 2. Apskaičiuojamas talpyklos raktas iš URL, atsakymo tipo ir autorizacijos. Rakte laikoma SHA256 maiša, o ne URL su API raktu.
 3. SemaphoreSlim užtikrina vienos užklausos vykdymą tam API klientui. Laukimas atšaukiamas naudotojo CancellationToken; tinklo timeout skaičiuojamas tik pradėjus siuntimą.
-4. Galiojantis talpyklos įrašas grąžinamas be tinklo užklausos. Jei jo nėra, tikrinamas minimalus intervalas ir ankstesnis Retry-After laukimas. Ribojimas grąžina klaidą iškart, nelaukia užblokuodamas sąsają.
+4. Galiojantis talpyklos įrašas grąžinamas be tinklo užklausos. Jei jo nėra, tikrinamas minimalus intervalas ir ankstesnis Retry-After laukimas. Pagal pasirinktą režimą grąžinama vietinė klaida arba asinchroniškai palaukiama prieš siuntimą, neužblokuojant sąsajos.
 5. Užklausa siunčiama bendru HttpClient; timeout ir naudotojo atšaukimas apima tiek antraštes, tiek JSON kūno skaitymą.
 6. Sėkmingas JSON deserializuojamas. Tik tinkamas, ne null atsakymas dedamas į atminties talpyklą, jei tai leidžia HTTP talpyklos antraštės. Klaidos nekaupiamos.
 
@@ -21,17 +21,19 @@ ApiException pateikia Kind, saugų lietuvišką Message, HTTP StatusCode ir Retr
 
 Naudotojo atšaukimas išlieka OperationCanceledException; jo sąsajoje paprastai nereikia rodyti kaip klaidos. ApiException.Timeout reiškia viršytą užklausos laiką. Ryšio ir JSON klaidos turi atskiras kategorijas. HTTP klaidos kūnas, pilnas URL ir originalios tinklo išimtys sąsajai neperduodami, nes juose gali būti API raktas.
 
+6 etape pridėtas pasirenkamas `waitForRateLimit=true`. WeatherService jį naudoja, kad geokodavimas ir orai galėtų sekti vienas po kito laikydamiesi bendro limito. Užklausa prieš siuntimą asinchroniškai palaukia vietinio intervalo ar ankstesnio Retry-After pabaigos. Tai nėra HTTP atsakymo automatinis kartojimas; jau gavus HTTP klaidą ji grąžinama naudotojui. Laukimas atšaukiamas CancellationToken ir neįskaičiuojamas į tinklo timeout. Kiti klientai pagal nutylėjimą ir toliau gauna vietinę ribojimo klaidą iškart.
+
 Talpykla skirta viešiems šalių, orų ir kursų duomenims. Nenaudoti jos prisijungimo duomenims, slaptažodžiams ar API rakto saugojimui. Rezultatų objektai grąžinami iš talpyklos pakartotinai, todėl būsimuose modeliuose naudoti nekintamus duomenis arba jų nemodifikuoti. Iki 100 įrašų ribojimas nėra bendro baitų kiekio limitas. Tai paprasta aplikacijos talpykla, ne visavertė HTTP tarpinė talpykla: no-store ir no-cache nekaupiami, max-age ir Age trumpina TTL, ETag ir sąlyginės užklausos šiame projekte nerealizuotos.
 
-Trūkstamų JSON laukų privalomumą reikia nurodyti būsimo DTO `required` nariais arba patikrinti konkrečiame servise. Bendras klientas negali žinoti, ar konkreti šalis turi turėti sostinę. Jo JSON klaidų patikrose naudojamas modelis su required lauku.
+Trūkstamų JSON laukų privalomumą reikia nurodyti DTO `required` nariais arba patikrinti konkrečiame servise. GetJsonAsync priima pasirenkamą `validate` funkciją, kuri tikrina atsakymą prieš įrašant į talpyklą ir prieš grąžinant jos įrašą. CountryService taip atmeta ir HTTP 200 atsakymus su klaidos apvalkalu. Bendras klientas negali žinoti, ar konkreti šalis turi turėti sostinę. Jo JSON klaidų patikrose naudojamas modelis su required lauku.
 
-Klientinis ribojimas galioja tik vienam API kliento egzemplioriui viename programos procese. Kitos programos kopijos turi savo būseną. Tai nėra visavertė DDoS apsauga. API raktai ateityje bus skaitomi iš aplinkos kintamųjų; vien klientinė aplikacija negali visiškai paslėpti rakto nuo kompiuterį kontroliuojančio asmens.
+Klientinis ribojimas galioja tik vienam API kliento egzemplioriui viename programos procese. Kitos programos kopijos turi savo būseną. Tai nėra visavertė DDoS apsauga. API raktai skaitomi iš aplinkos kintamųjų; vien klientinė aplikacija negali visiškai paslėpti rakto nuo kompiuterį kontroliuojančio asmens.
 
 ## Krovimo būsena ir atšaukimas
 
 LatestRequest naudoti iš WPF sąsajos gijos. Begin atšaukia ankstesnę užklausą ir grąžina jos naują versiją bei token. Token perduoti GetJsonAsync. Prieš rodant rezultatą ar klaidą patikrinti IsCurrent(version). Finally bloke kviesti Complete(version): pasenusios užklausos pabaiga naujo krovimo neišjungia. IsBusy naudoti krovimo tekstui ir veiksmų prieinamumui atnaujinti. Atsijungiant ar uždarant skiltį kviesti Cancel arba Dispose.
 
-Ši pagalbinė klasė dar neprijungta prie konkrečių paieškos valdiklių. Tai bus atliekama integruojant API; dabartinė naudotojo sąsaja lieka tokia pati.
+5 etape LatestRequest prijungtas prie CountriesView: krovimo būsenos, paieškos atšaukimo ir atsakymo aktualumo tikrinimo. Perjungus skiltį aktyvi paieška atšaukiama; atsijungiant papildomai išvalomas pasirinkimas.
 
 ## Patikros
 
