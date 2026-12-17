@@ -1,5 +1,11 @@
 # TravelAssistant – realizavimo planas
 
+## Papildomas klasių paaiškinimas
+
+- [x] Pagal naudotojo prašymą parengti CLASS_EXPLANATIONS.md su RestApiClient, PasswordHasher, AuthenticationService, CountryService ir WeatherService veikimo paaiškinimais lietuviškai.
+- [x] Aprašyti klasių paskirtį, laukus, metodų žingsnius, bendradarbiavimą, klaidas, saugumo ribas ir trumpus atsakymus gynimui; sutikrinti su dabartiniu kodu.
+- [x] Pridėti nuorodą README.md, patikrinti dokumento vietines nuorodas ir kompiliavimą: neveikiančių nuorodų 0, build klaidų 0 ir įspėjimų 0. Aplikacijos bei testų kodas nekeistas, nauji testai nekurti.
+
 ## Git repozitorijos sutvarkymas po realizavimo
 
 - [x] Patikrinti pagrindinės ir vidinės repozitorijų būseną, sekamus failus, ignoravimą bei origin/master turinį.

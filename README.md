@@ -126,6 +126,7 @@ foreach ($checkProject in @('AuthenticationChecks','RestApiChecks','CountryCheck
 
 ## Dokumentacija ir gynimas
 
+- [Penkių pagrindinių klasių veikimo paaiškinimai](CLASS_EXPLANATIONS.md).
 - [API versijos, užklausos ir JSON](API_REFERENCE.md).
 - [REST sąvokos, klausimai ir demonstracija](DEFENSE_GUIDE.md).
 - [Vietinė autentifikacija ir administravimas](AUTHENTICATION.md).
