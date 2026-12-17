@@ -1,5 +1,16 @@
 # TravelAssistant – realizavimo planas
 
+## Git repozitorijos sutvarkymas po realizavimo
+
+- [x] Patikrinti pagrindinės ir vidinės repozitorijų būseną, sekamus failus, ignoravimą bei origin/master turinį.
+- [x] Pašalinti įdėtos repozitorijos ribą iš aplikacijos katalogo, išsaugant jos Git metaduomenis atsarginėje kopijoje už projekto ribų.
+- [x] Papildyti .gitignore taisykles .run/, users.json.tmp ir users.json.lock; bin/, obj/, .idea/, .env ir users.json jau buvo ignoruojami.
+- [x] Sutikrinti aplikacijos šaltinius su vidinės repozitorijos HEAD – funkcionalumas nekeistas. Patikrinti .NET 10 build: 0 klaidų, 0 įspėjimų.
+
+Priežastis: pagrindinė repozitorija (siunčiama į GitHub) sekė dokumentaciją, Tests/ ir sprendimą, bet TravelAssistant/ joje buvo visiškai nesekamas. Tame kataloge buvo atskiras .git su savo istorija ir be nuotolinio origin; tik jis sekė aplikacijos kodą. Pagrindinės .gitignore taisyklės šaltinių neslėpė. Vidinė repozitorija papildomai sekė bin/ ir obj/, todėl jos istorija į pagrindinę neimportuojama – įtraukiami tik dabartiniai reikalingi failai, laikantis pagrindinio .gitignore.
+
+Vidiniai metaduomenys perkelti į unikalų TravelAssistant-inner-git-backup-* katalogą Windows laikinoje vietoje, o ne ištrinti. Pagrindinė istorija neperrašoma. Šio sutvarkymo commit apima aplikacijos šaltinius, .gitignore ir šį įrašą. Prieš commit tikrinamas indeksas dėl gitlink, ignoruojamų failų ir tikrų konfigūruotų raktų. Po push tikrinamas iš GitHub iš naujo gautas commit, jo medis ir Git archyvas; galutiniai rezultatai pateikiami užduoties atsakyme.
+
 ## Darbo tvarka
 
 Naudotojas pasirinko .NET 10, patvirtino 8 etapą ir leido realizuoti 9 etapą. 1–9 etapų realizavimas ir dokumentacija užbaigti; žemiau išsaugoti istoriniai sprendimai, patikrų rezultatai bei apribojimai. Rankinė žmogaus peržiūra tiesiogiai Rider ir skirtingi DPI dar nepatikrinti. Tolesnius pakeitimus vykdyti pagal naujus naudotojo prašymus, po jų atnaujinti planą ir atlikti pakeitimui tinkamas patikras.

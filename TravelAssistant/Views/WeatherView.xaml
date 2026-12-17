@@ -1,0 +1,19 @@
+<UserControl x:Class="TravelAssistant.Views.WeatherView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Text="Sostinės orai" FontSize="20" FontWeight="SemiBold" />
+            <TextBlock x:Name="CountryText" Text="Pirmiausia pasirinkite šalį skiltyje Šalys." Margin="0,12,0,8" TextWrapping="Wrap" />
+            <Label Content="Sostinė" Target="{Binding ElementName=CapitalPicker}" />
+            <ComboBox x:Name="CapitalPicker" DisplayMemberPath="Name" SelectionChanged="Capital_Changed" />
+            <WrapPanel Margin="0,12,0,12">
+                <Button x:Name="LoadButton" Content="Rodyti orus" Padding="12,6" IsEnabled="False" Click="Load_Click" />
+                <Button x:Name="CancelButton" Content="Atšaukti" Padding="12,6" Margin="8,0,0,0" IsEnabled="False" Click="Cancel_Click" />
+            </WrapPanel>
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+            <TextBlock x:Name="DetailsText" Margin="0,16,0,0" FontSize="16" TextWrapping="Wrap" />
+            <TextBlock Text="Orų duomenų šaltinis: OpenWeather (openweathermap.org)." Margin="0,20,0,0" TextWrapping="Wrap" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

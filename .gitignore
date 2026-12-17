@@ -4,6 +4,7 @@
 
 # Vietiniai Rider ir Visual Studio nustatymai
 .idea/
+.run/
 .vs/
 *.user
 *.suo
@@ -17,3 +18,5 @@ appsettings.local.json
 appsettings.*.local.json
 secrets.json
 users.json
+users.json.tmp
+users.json.lock
