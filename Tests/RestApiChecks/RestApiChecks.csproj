@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../TravelAssistant/Services/Api*.cs" Link="Services/%(Filename)%(Extension)" />
+    <Compile Include="../../TravelAssistant/Services/RestApiClient.cs" Link="Services/RestApiClient.cs" />
+    <Compile Include="../../TravelAssistant/Services/LatestRequest.cs" Link="Services/LatestRequest.cs" />
+  </ItemGroup>
+</Project>

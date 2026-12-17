@@ -2,7 +2,7 @@
 
 ## Darbo tvarka
 
-Realizuoti nedideliais, paaiškinamais etapais. Naudotojas patvirtino 1 etapą, pasirinko .NET 10 ir leido realizuoti 2 etapą. 2 etapas užbaigtas; 3 etapo nepradėti be atskiro naudotojo patvirtinimo. Po kiekvieno etapo atnaujinti šį failą, pateikti paaiškinimą ir vykdyti build su tinkamu SDK; nesėkmę užfiksuoti ir pašalinti prieš tęsiant priklausomus darbus.
+Realizuoti nedideliais, paaiškinamais etapais. Naudotojas pasirinko .NET 10, patvirtino 3 etapą ir leido realizuoti 4 etapą. 4 etapas užbaigtas; 5 etapo nepradėti be atskiro naudotojo patvirtinimo. Po kiekvieno etapo atnaujinti šį failą, pateikti paaiškinimą ir vykdyti build su tinkamu SDK; nesėkmę užfiksuoti ir pašalinti prieš tęsiant priklausomus darbus.
 
 ## 0. Esamos aplinkos patikra ir planavimas
 
@@ -66,19 +66,41 @@ Patikra 2026-12-17:
 
 ## 3. Admin ir User prieigos valdymas
 
-- [ ] User suteikti kelionių funkcijas, Admin papildomai – vietinių naudotojų sąrašą ir rolių keitimą.
-- [ ] Numatyti aiškų pirmojo Admin sukūrimą: pirmojo paleidimo vietinę sąranką, kai saugykloje nėra naudotojų; vėlesnė registracija kuria tik User. Dokumentuoti vietinės saugyklos ištrynimo ribotumą.
-- [ ] Rolių patikras įdėti ir į administravimo operacijas; neleisti pašalinti paskutinio Admin teisių, atnaujinti aktyvios sesijos teises po pakeitimų.
-- [ ] Patikra: User negali vykdyti administravimo operacijų, Admin gali, atsijungimas panaikina prieigą; build.
+- [x] User suteikti kelionių skilčių prieigą, Admin papildomai – vietinių naudotojų sąrašą ir rolių keitimą. Tikros kelionių funkcijos lieka 5–7 etapams.
+- [x] Numatyti pirmojo Admin sąranką po registracijos ir prisijungimo, kai nėra Admin; palaikyti ir 2 etape jau sukurtas User paskyras. Įprasta registracija kuria tik User. Dokumentuoti saugyklos ištrynimo ribotumą.
+- [x] Rolių patikras įdėti ir į administravimo operacijas; neleisti pašalinti paskutinio Admin teisių, atnaujinti aktyvios sesijos teises po pakeitimų.
+- [x] Patikra: User negali vykdyti administravimo operacijų, Admin gali, atsijungimas panaikina prieigą; build.
+
+3 etapo rezultatai (2026-12-17):
+
+- Kai saugykloje dar nėra Admin, prisijungus rodoma atskira „Tapti pirmuoju Admin“ sąranka su patvirtinimo dialogu. Registracija automatiškai Admin nesuteikia. Tai sąmoningai pritaikyta ir esamoms 2 etapo paskyroms.
+- AuthenticationService tikrina teises pagal aktualų failą prieš sąrašo gavimą ir rolių keitimą. Sąsajai grąžinami tik ID, vardas ir rolė. Neprisijungęs naudotojas ir User administravimo operacijų vykdyti negali.
+- UserStore.UpdateAsync užrakina skaitymą, patikrą ir įrašymą kartu: apsaugota pirmojo Admin sąranka ir paskutinio Admin taisyklė. Atmetama nežinoma rolė ir neegzistuojantis naudotojas.
+- AdministrationView leidžia Admin peržiūrėti vietinius naudotojus, atnaujinti sąrašą ir keisti pasirinktą rolę. Pakeitus savo rolę, sesija bei administravimo skilties matomumas atnaujinami iškart.
+- Kitoje programos kopijoje pakeistos teisės perskaitomos aktyvavus langą ir prieš kiekvieną administravimo operaciją. Nuolatinio failo stebėjimo nėra; pasenusi sesija operacijai teisių nesuteikia.
+- .NET 10 build sėkmingas: 0 klaidų, 0 įspėjimų. Visos 49 AuthenticationChecks patikros sėkmingos, įskaitant tiesioginį paslaugų autorizacijos tikrinimą, sesijos atnaujinimą, paskutinio Admin apsaugą ir lygiagretų teisių atsisakymą.
+- Windows UI Automation patikrintas lango paleidimas ir administravimo bei kelionių skilčių nebuvimas neprisijungus; uždarymo kodas 0. Pilnas grafinis Admin scenarijus ir rankinė vizualinė peržiūra neatlikti; administravimo logika patikrinta paslaugų lygiu. Testai tikrų naudotojų duomenų nekeičia.
+- AUTHENTICATION.md papildytas sąrankos, teisių ir demonstravimo paaiškinimais. 4 etapas nepradėtas.
 
 ## 4. Bendras REST užklausų vykdymas
 
-- [ ] Paruošti pakartotinai naudojamą HttpClient, HTTPS adresus, JSON apdorojimą, timeout ir CancellationToken.
-- [ ] Įgyvendinti paprastą atminties talpyklą su TTL ir atskirą dažnio ribojimą kiekvienam API.
-- [ ] Pradiniai siūlomi TTL: šalys 24 val., orai 10 min., kursai 1 val.; tai aplikacijos sprendimai, derintini su API sąlygomis. Ribas parinkti pagal tikrą paskyros planą.
-- [ ] Apdoroti HTTP statusus, 429 / Retry-After, ryšio, timeout ir JSON klaidas, neatskleisti rakto.
-- [ ] Numatyti krovimo būseną, pasikartojančių veiksmų ribojimą ir senų užklausų atšaukimą.
-- [ ] Patikra: talpyklos galiojimas ir raktai, ribojimas, timeout, 401, 404, 429 ir 5xx su kontroliuojamais atsakymais, build.
+- [x] Paruošti pakartotinai naudojamą HttpClient, HTTPS adresus, JSON apdorojimą, timeout ir CancellationToken.
+- [x] Įgyvendinti paprastą atminties talpyklą su TTL ir atskirą dažnio ribojimą kiekvienam API klientui.
+- [x] Paruošti pradines nuostatas: šalys 24 val., orai 10 min., kursai 1 val.; tai aplikacijos sprendimai. Pradinis intervalas 1 sek., timeout 15 sek. Tikros paskyros kvotos ir API sąlygos bus patikrintos kiekvienos integracijos etape.
+- [x] Apdoroti HTTP statusus, 429 / Retry-After, ryšio, timeout ir JSON klaidas, neatskleisti rakto.
+- [x] Numatyti krovimo būseną, pasikartojančių veiksmų ribojimą ir senų užklausų atšaukimą per LatestRequest; su konkrečia API sąsaja sujungti integracijos etape.
+- [x] Patikra: talpyklos galiojimas ir raktai, ribojimas, timeout, 401, 404, 429 ir 5xx su kontroliuojamais atsakymais, build.
+
+4 etapo rezultatai (2026-12-17):
+
+- Services/RestApiClient.cs pakartotinai naudoja statinį HttpClient su SocketsHttpHandler ir 5 min. ryšių gyvavimo trukme. Automatiniai peradresavimai bei slapukai išjungti; sertifikatų tikrinimas nepakeistas. Leidžiamas tik to paties serverio HTTPS.
+- GetJsonAsync naudoja System.Text.Json, bendrą antraščių ir kūno skaitymo timeout bei perduodamą CancellationToken. Naudotojo atšaukimas išlieka OperationCanceledException; timeout ir kitos klaidos perduodamos kaip ApiException su lietuvišku pranešimu, kategorija ir prireikus statusu / RetryAt.
+- Vienas RestApiClient egzempliorius turi savo talpyklą ir dažnio ribojimą; būsimi servisai turi pakartotinai naudoti vieną egzempliorių kiekvienam API. SemaphoreSlim nuosekliai vykdo užklausas ir leidžia vienodoms užklausoms panaudoti jau gautą talpyklos įrašą.
+- Talpyklos indeksas yra SHA256 iš URL, atsakymo tipo ir Bearer rakto. Talpykla ribojama iki 100 įrašų vienam API klientui; pasenę įrašai šalinami. No-store / no-cache atsakymai nelaikomi; max-age ir Age gali sutrumpinti aplikacijos TTL.
+- 429 ir 503 Retry-After apdorojami sekundžių arba HTTP datos forma. Jei antraštės nėra, naudojamas 30 sek. laukimas. Naujos tinklo užklausos laukimo metu atmetamos vietine klaida; automatinio pakartojimo nėra. Talpyklos skaitymas tinklo kvotos nenaudoja.
+- LatestRequest paruošia IsBusy, ankstesnės užklausos atšaukimą ir versijos tikrinimą, kad pasenęs atsakymas nekeistų turinio ar naujos užklausos krovimo būsenos. Matomą būseną, mygtukus ir rezultatus prie jo prijungsime kartu su API sąsaja.
+- Pridėta Tests/RestApiChecks konsolinė programa be išorinių bibliotekų. Visos 67 patikros sėkmingos; naudojamas netikras HttpMessageHandler ir valdomas laikas, tikrų REST API užklausų nėra.
+- Galutinis .NET 10 build sėkmingas: 0 klaidų, 0 įspėjimų. Sąsaja šiame etape nekeista; naujo grafinio scenarijaus nėra. REST_CLIENT.md paaiškina naudojimą, patikras ir ribotumus. 5 etapas nepradėtas.
 
 ## 5. REST Countries – šalies paieška ir informacija
 

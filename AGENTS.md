@@ -54,7 +54,7 @@
 - Šalis gali neturėti sostinės, turėti kelias sostines ar valiutas; valiuta gali būti nepalaikoma kursų tiekėjo. Šias būsenas rodyti suprantamai.
 - Projektą realizuoti etapais pagal PROJECT_PLAN.md. Po kiekvieno užbaigto etapo atnaujinti kontrolinį sąrašą, patikrinti kompiliavimą, įrašyti rezultatą ir trumpai paaiškinti realizuotą dalį bei jos patikrą.
 - Vykdyti etapui tinkamus funkcinius patikrinimus; saugumo ir skaičiavimo logikai taikyti prasmingas patikras, nekurti perteklinių testų vien dėl kiekio.
-- Naudotojas patvirtino 1 etapą ir leido realizuoti 2 etapą. Užbaigus 2 etapą, sustoti; 3 etapo nepradėti be atskiro naudotojo patvirtinimo.
+- Naudotojas patvirtino 3 etapą ir leido realizuoti 4 etapą. Užbaigus 4 etapą, sustoti; 5 etapo nepradėti be atskiro naudotojo patvirtinimo.
 
 ## Pasiruošimas gynimui
 

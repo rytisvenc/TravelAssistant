@@ -29,7 +29,19 @@ Failas: `%LOCALAPPDATA%\TravelAssistant\users.json`. Greta gali būti `users.jso
 
 Vietinė autentifikacija ir autorizacija nėra lygiavertės serveriniam prieigos valdymui. Kompiuterį ar vietinius failus kontroliuojantis asmuo gali pakeisti roles, pakeisti programą ar apeiti patikras. PBKDF2 apsunkina slaptažodžio atspėjimą iš pavogto failo, bet neužtikrina failo autentiškumo. Atmintyje laikoma sesija yra vietinės programos būsena, nesusijusi su išorinių REST API stateless užklausomis.
 
-Admin rolė modelyje jau apibrėžta; administratoriaus sąranka ir rolių valdymas bus įgyvendinti tik patvirtinus 3 etapą. Kol kas visos naujos paskyros yra User.
+Visos naujos paskyros yra User. Administratoriaus sąranka ir rolių valdymas realizuoti 3 etape, kaip aprašyta žemiau.
+
+## Pirmasis administratorius ir rolės – 3 etapas
+
+Jeigu nėra nė vieno Admin, prisijungus rodoma **Tapti pirmuoju Admin**. Paspaudus ir patvirtinus, prisijungusio naudotojo paskyra tampa Admin. Tuščioje saugykloje pirmiausia reikia įprastai užsiregistruoti ir prisijungti. Tas pats veiksmas tinka jau 2 etape sukurtoms paskyroms. Kai Admin jau yra, sąranka nebegalima, o teises suteikia esamas administratorius. Sąrankos sąlyga tikrinama paslaugoje su failo užraktu, todėl vien mygtuko iškvietimo nepakanka.
+
+Tai vietinė pradinė sąranka: kol nėra Admin, bet kuri prisijungusi vietinė paskyra gali ją atlikti. Tai nėra nuotolinis tapatybės ar kompiuterio savininko patvirtinimas. Ištrynus saugyklą prarandamos paskyros ir sąranka tampa prieinama iš naujo; failą valdantis asmuo taip pat gali tiesiogiai pakeisti roles. Todėl šis modelis nepakeičia serverinės autorizacijos.
+
+User mato kelionių skiltis. Admin papildomai mato **Administravimas**: naudotojų vardus, roles, sąrašo atnaujinimą ir rolės keitimą. Pasirinkite naudotoją, norimą User arba Admin rolę ir spauskite **Keisti pasirinktą rolę**. Slaptažodžių maišos ir salt sąsajai neperduodami.
+
+Negalima panaikinti paskutinio Admin teisių. Savo Admin teisių galima atsisakyti tik esant kitam administratoriui; tada administravimo skiltis iškart paslepiama. Teisės tikrinamos AuthenticationService operacijose pagal aktualius saugyklos duomenis. Kitų programos kopijų pakeitimai sesijoje atnaujinami aktyvavus langą ir prieš administravimo operaciją; nuolatinio stebėjimo nėra. Atsijungimas sesiją ir administravimo prieigą panaikina.
+
+Demonstracijai sukurkite dvi paskyras. Pirmąją per atskirą sąranką paverskite Admin ir jos administravimo skiltyje antrajai suteikite Admin. Tada pirmoji gali pakeisti savo rolę į User ir iškart netekti administravimo skilties. Antroji, likusi vieninteliu Admin, negalės panaikinti savo teisių. Automatinės patikros vykdo šiuos scenarijus atskirame laikiname faile.
 
 ## Rankinė demonstracija
 

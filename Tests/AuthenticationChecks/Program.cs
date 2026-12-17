@@ -60,6 +60,54 @@ try
     await Reject<ArgumentException>(() => authentication.LoginAsync("Nezinomas", password), "Nežinomas naudotojas");
     await Reject<ArgumentException>(() => authentication.LoginAsync("Tester", ""), "Tuščias slaptažodis");
 
+    await Reject<UnauthorizedAccessException>(() => authentication.SetupAdministratorAsync(), "Neprisijungęs negali vykdyti sąrankos");
+    await Reject<UnauthorizedAccessException>(() => authentication.GetUsersAsync(), "Neprisijungęs nemato naudotojų");
+    await authentication.LoginAsync("Tester", password);
+    Check(authentication.CanSetupAdministrator, "Sąranka galima esamiems User, kai nėra Admin");
+    await Reject<UnauthorizedAccessException>(() => authentication.GetUsersAsync(), "User negali skaityti administravimo sąrašo");
+    await Reject<UnauthorizedAccessException>(() => authentication.ChangeRoleAsync(users[1].Id, UserRole.Admin), "User negali keisti rolių tiesiogiai per paslaugą");
+    await authentication.SetupAdministratorAsync();
+    Check(authentication.CurrentUser?.Role == UserRole.Admin && !authentication.CanSetupAdministrator,
+        "Pirmojo Admin sąranka išsaugota ir sesija atnaujinta");
+    Check((await authentication.GetUsersAsync()).Count == 2, "Admin mato naudotojų sąrašą");
+    await Reject<InvalidOperationException>(() => authentication.SetupAdministratorAsync(), "Pakartotinė sąranka uždrausta");
+    await Reject<InvalidOperationException>(() => authentication.ChangeRoleAsync(users[0].Id, UserRole.User), "Paskutinis Admin negali atsisakyti teisių");
+    await Reject<ArgumentException>(() => authentication.ChangeRoleAsync(Guid.NewGuid(), UserRole.Admin), "Neegzistuojantis rolės gavėjas");
+    await Reject<ArgumentException>(() => authentication.ChangeRoleAsync(users[1].Id, (UserRole)99), "Nežinoma rolė atmetama");
+
+    var secondSession = new AuthenticationService(new UserStore(filePath));
+    await secondSession.LoginAsync("Kitas", password);
+    Check(!secondSession.CanSetupAdministrator, "Kitas User negali siūlytis pirmuoju Admin");
+    await Reject<InvalidOperationException>(() => secondSession.SetupAdministratorAsync(), "Sąranka draudžiama net kviečiant tiesiogiai");
+    await authentication.ChangeRoleAsync(users[1].Id, UserRole.Admin);
+    await secondSession.RefreshSessionAsync();
+    Check(secondSession.CurrentUser?.Role == UserRole.Admin, "Kita sesija perima suteiktą Admin rolę");
+    await authentication.ChangeRoleAsync(users[0].Id, UserRole.User);
+    Check(authentication.CurrentUser?.Role == UserRole.User, "Pakeitus savo rolę sesija iškart atnaujinama");
+    await Reject<UnauthorizedAccessException>(() => authentication.GetUsersAsync(), "Savo teisių atsisakęs Admin netenka prieigos");
+    await secondSession.ChangeRoleAsync(users[0].Id, UserRole.Admin);
+    await authentication.RefreshSessionAsync();
+    await secondSession.ChangeRoleAsync(users[0].Id, UserRole.User);
+    // Pirma sesija dar turi seną Admin reikšmę atmintyje; operacija privalo tikrinti failą.
+    await Reject<UnauthorizedAccessException>(() => authentication.ChangeRoleAsync(users[1].Id, UserRole.User), "Pasenusi Admin sesija nesuteikia teisių");
+    Check(authentication.CurrentUser?.Role == UserRole.User, "Atšauktos teisės atnaujintos atmetant operaciją");
+    await secondSession.ChangeRoleAsync(users[0].Id, UserRole.Admin);
+    await authentication.RefreshSessionAsync();
+    var demotions = await Task.WhenAll(TryDemote(authentication, users[0].Id), TryDemote(secondSession, users[1].Id));
+    Check(demotions.Count(success => success) == 1 && (await store.LoadAsync()).Count(user => user.Role == UserRole.Admin) == 1,
+        "Lygiagretus rolių keitimas išsaugo paskutinį Admin");
+    secondSession.Logout();
+    await Reject<UnauthorizedAccessException>(() => secondSession.GetUsersAsync(), "Atsijungimas panaikina administravimo prieigą");
+    await authentication.RegisterAsync("Regular", password, password);
+    Check((await store.LoadAsync()).Single(user => user.Username == "Regular").Role == UserRole.User,
+        "Registracija po sąrankos tebekuria tik User");
+
+    async Task<bool> TryDemote(AuthenticationService service, Guid id)
+    {
+        try { await service.ChangeRoleAsync(id, UserRole.User); return true; }
+        catch (Exception exception) when (exception is IOException or InvalidOperationException or UnauthorizedAccessException) { return false; }
+    }
+
     var hash = users[0].Password;
     Check(PasswordHasher.Verify(password, hash) && !PasswordHasher.Verify(password + " ", hash), "Slaptažodžio tarpai yra reikšmingi");
     await Reject<InvalidDataException>(() => Task.Run(() => PasswordHasher.Verify(password, hash with { Iterations = int.MaxValue })), "Neribotų iteracijų atmetimas");
